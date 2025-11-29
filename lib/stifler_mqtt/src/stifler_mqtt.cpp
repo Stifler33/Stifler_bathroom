@@ -64,7 +64,7 @@ void reconnect() {
     // Попытка подключения
     if (client.connect("my_id", sub_data.login.c_str(), sub_data.password.c_str())) {         
       // Отправляем первое сообщение о статусе      
-      client.publish(pub_topics["connect"], "ON");
+      client.publish(pub_topics["connect"], "online", true);
       subscribe_topics();
     }
   }
@@ -86,8 +86,8 @@ void add_sub_topic(String name_topic, const char* topic, std::function<void(Stri
     handlers[topic] = handler;
 }
 
-void public_data(String name_topic, const char* payload){
+void public_data(String name_topic, const char* payload, bool retain){
     if (pub_topics.count(name_topic)){
-        client.publish(pub_topics[name_topic], payload);
+        client.publish(pub_topics[name_topic], payload, retain);
     }
 }

@@ -14,4 +14,4 @@ void add_sub_topic(String name_topic, const char* topic, std::function<void(Stri
 // void add_handler(const char* topic, std::function<void()> handler);
 void init_brocker();
 void loop_mqtt();
-void public_data(String name_topic, const char* payload);
+void public_data(String name_topic, const char* payload, bool retain = false);
