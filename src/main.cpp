@@ -7,9 +7,14 @@ Preferences memory;
 Adafruit_AHTX0 aht;
 GTimer<millis> push_message(1000, true, GTMode::Interval);
 #define PIN_RELAY 4
+#define PIN_RGB_RED 14
+#define PIN_RGB_GREEN 13
+#define PIN_RGB_BLUE 12
 bool is_begin_aht = false;
+bool is_wifi = false;
 float threshold_max_humidity;
 float threshold_min_humidity;
+
 void relay_switch(String message){
   if (message == "on"){
     digitalWrite(PIN_RELAY, HIGH);
@@ -18,6 +23,24 @@ void relay_switch(String message){
   if (message == "off"){
     digitalWrite(PIN_RELAY, LOW);
     public_data("relay_status", "off", true);
+  }
+}
+
+void switch_rgb(String color){
+  if (color == "red"){
+    digitalWrite(PIN_RGB_RED, LOW);
+    digitalWrite(PIN_RGB_GREEN, HIGH);
+    digitalWrite(PIN_RGB_BLUE, HIGH);
+  }
+  if (color == "blue"){
+    digitalWrite(PIN_RGB_RED, HIGH);
+    digitalWrite(PIN_RGB_GREEN, HIGH);
+    digitalWrite(PIN_RGB_BLUE, LOW);
+  }
+  if (color == "green"){
+    digitalWrite(PIN_RGB_RED, HIGH);
+    digitalWrite(PIN_RGB_GREEN, LOW);
+    digitalWrite(PIN_RGB_BLUE, HIGH);
   }
 }
 
@@ -37,6 +60,9 @@ void set_min_humidity(String new_humidity){
 
 void setup(){  
   pinMode(PIN_RELAY, OUTPUT);
+  pinMode(PIN_RGB_BLUE, OUTPUT);
+  pinMode(PIN_RGB_GREEN, OUTPUT);
+  pinMode(PIN_RGB_RED, OUTPUT);
   set_pin_reset(0, LOW);
   init_stif();
   arduino_ota_initial();
@@ -62,20 +88,34 @@ void setup(){
 void loop(){
     if (loop_status_wifi()){
         loop_mqtt();
+        is_wifi = true;
+    }else{
+      is_wifi = false;
     }
     if (push_message){
       sensors_event_t humidity, temp;
       is_begin_aht = aht.getEvent(&humidity, &temp);
       public_data("status_sensor", is_begin_aht ? "on" : "off", true);
+
       if (is_begin_aht){
         public_data("humidity", String(humidity.relative_humidity).c_str());
         public_data("temperature", String(temp.temperature).c_str());
-      }
-      if (humidity.relative_humidity > threshold_max_humidity){
-        relay_switch("on");
-      }
-      if (humidity.relative_humidity < threshold_min_humidity){
-        relay_switch("off");
-      }
+        if (humidity.relative_humidity > threshold_max_humidity){
+          relay_switch("on");
+        }
+        if (humidity.relative_humidity < threshold_min_humidity){
+          relay_switch("off");
+        }
+      }      
     }
+    if (is_wifi && is_begin_aht){
+      switch_rgb("green");
+    }
+    if (!is_wifi){
+      switch_rgb("red");
+    }
+    if (is_wifi && !is_begin_aht){
+      switch_rgb("blue");
+    }
+
 }
