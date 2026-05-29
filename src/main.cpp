@@ -78,7 +78,7 @@ void setup(){
   add_sub_topic("set_min_humidity", "stifler/home/bathroom/set_min_humidity", set_min_humidity);
   init_brocker();
   Wire.begin(18, 5, 100);
-  aht.begin(&Wire, 0, 57);
+  aht.begin();
   memory.begin("humidity", false);
   threshold_max_humidity = memory.getFloat("max_humidity", 10.0);
   threshold_min_humidity = memory.getFloat("min_humidity", 5.0);
